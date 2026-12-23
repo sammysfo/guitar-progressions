@@ -1,0 +1,45 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+A browser app for practicing guitar chord progressions: pick a style, progression and key, see several ways to play it, and hear it. It is inspired by the idea behind The Guitar Institute's "Progressions: Classics" books (each progression played many ways, in all 12 keys). The progressions and shapes are original choices, not copied from the books.
+
+## Running
+
+Plain HTML, CSS and JavaScript with no dependencies, build step, linter or test suite. Run it with `open index.html` and refresh after changes.
+
+It runs from `file://`, so the scripts are classic `<script>` tags sharing global scope, not ES modules (browsers block module imports from `file://`). Load order matters: `music.js`, `styles.js`, `sound.js`, `app.js`.
+
+`music.js` and `styles.js` never touch the page, so their functions can be checked in Node. They have no exports, so load them as text, for example:
+
+```sh
+cat music.js styles.js - <<'JS' | node
+console.log(getVoicings("emo", "Bb", ["IV", "I"], getWays("emo", "Bb")[0]));
+JS
+```
+
+## Architecture
+
+- `music.js`: theory, the progression list, and generated shapes for the Classic style
+- `styles.js`: style settings and hand-written shapes for every other style
+- `sound.js`: synthesized strings, per-style effects and picking patterns
+- `app.js`: menus, diagrams and the play loop
+
+**Shapes** are arrays of six fret numbers, lowest string first; `null` means the string isn't played. In `OPEN_SHAPES` they are written as strings such as `"x32030"`, one character per string, so frets above 9 can't be written there.
+
+**Two sources of shapes meet in `getVoicings()`** (`styles.js`), which returns the same kind of object for every style:
+- Classic is computed. `WAYS` defines the 10 ways, and `getShapes()` picks each next chord to minimize hand movement without drifting from the starting position.
+- Every other style looks shapes up in `OPEN_SHAPES` by shape key and numeral, then transposes with a capo. `getWays()` drops options above `MAX_CAPO`, so the number of ways varies by key.
+
+**Capo:** frets in a shape are relative to the capo. Anything computing real pitch must use `OPEN_STRINGS[string] + capo + fret`.
+
+**Sound:** `playStep()` is called for each of 8 eighth notes per chord and holds each style's pattern. `buildEffects(ctx, style)` takes the audio context as an argument, so it can be rendered with an `OfflineAudioContext` to check levels. Each string holds one note at a time (`ringing`), and all strings are damped on a chord change.
+
+## When changing things
+
+- A new numeral must be added to `NUMERALS` and to every set in `OPEN_SHAPES`, or the non-Classic styles will break on progressions that use it.
+- A new style needs entries in `STYLES`, `OPEN_SHAPES`, `buildEffects()` and `playStep()`; the last two treat any unknown style as Shoegaze. Its `STYLES` progression must exactly match one in `PROGRESSIONS`.
+- Shapes should contain only notes from their `CHORD_TYPES` entry and stretch at most 3 frets. Leaving out the 5th is acceptable.
+- In every Shoegaze set, the two highest strings must stay the same across all chords. That drone defines the style.

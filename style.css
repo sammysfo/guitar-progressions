@@ -1,0 +1,82 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f3f5f8, #14181f);
+  --card: light-dark(#ffffff, #1e242e);
+  --text: light-dark(#1b2430, #e6ebf2);
+  --muted: light-dark(#5a6675, #9ba8b8);
+  --line: light-dark(#c3ccd7, #465163);
+  --accent: light-dark(#1f5fa8, #82b7f2);
+  --on-accent: light-dark(#ffffff, #101a26);
+  --root: light-dark(#c2491d, #ff9a6b);
+}
+
+body[data-style="emo"] { --accent: light-dark(#7a5320, #e0b578); }
+body[data-style="shoegaze"] { --accent: light-dark(#9c2f78, #f2a0d5); }
+body[data-style="country"] { --accent: light-dark(#8f3a2b, #f0a58f); }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+main { max-width: 860px; margin: 0 auto; padding: 32px 16px; }
+h1 { margin: 0; font-size: 1.8rem; }
+h2 { margin: 28px 0 10px; font-size: 1.15rem; }
+.intro { margin: 0 0 20px; color: var(--muted); }
+
+.controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; }
+.controls label { color: var(--muted); font-size: 0.9rem; }
+.controls select, .controls input { display: block; margin-top: 4px; height: 40px; max-width: 100%; }
+
+select, button {
+  font: inherit;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 12px;
+}
+
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#play { height: 40px; min-width: 84px; }
+#play, #ways button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+#ways { display: flex; flex-wrap: wrap; gap: 8px; }
+#ways button { min-width: 44px; height: 40px; }
+
+#chords {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.chord { display: block; padding: 12px; text-align: center; border-radius: 12px; }
+.chord strong { display: block; font-size: 1.25rem; line-height: 1.2; }
+.chord .numeral { color: var(--muted); }
+.chord .shape-name { display: block; color: var(--muted); font-size: 0.85rem; }
+#capo-note { margin: 14px 0 0; color: var(--muted); font-size: 0.9rem; }
+.chord.playing { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+
+svg { width: 100%; max-width: 170px; margin-top: 6px; }
+svg line { stroke: var(--muted); stroke-width: 1; }
+svg line.nut { stroke: var(--text); stroke-width: 4; }
+svg circle { fill: var(--text); }
+svg circle.root { fill: var(--root); }
+svg circle.open { fill: none; stroke: var(--text); stroke-width: 1.5; }
+svg circle.open.root { stroke: var(--root); }
+svg text { fill: var(--muted); font-size: 14px; text-anchor: middle; }
+
+.legend { color: var(--muted); font-size: 0.9rem; }
+.dot { display: inline-block; width: 11px; height: 11px; margin-left: 8px; border-radius: 50%; background: var(--text); }
+.dot.root { margin-left: 0; background: var(--root); }
