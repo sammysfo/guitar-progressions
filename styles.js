@@ -1,5 +1,6 @@
-// The playing styles. Classic works its shapes out in music.js. The others
-// use the hand-picked open-string shapes below, moved to other keys with a capo.
+// The playing styles. Classic works its shapes out in music.js. Math rock
+// slides MOVABLE_SHAPES along the neck. The rest use the hand-picked open-string
+// shapes in OPEN_SHAPES, moved to other keys with a capo.
 
 const MAX_CAPO = 7;
 
@@ -8,12 +9,35 @@ const STYLES = {
   emo: { name: "Emo acoustic", tempo: 95, progression: ["IV", "I", "V", "vi"] },
   shoegaze: { name: "Shoegaze", tempo: 70, progression: ["I", "IV"] },
   country: { name: "Modern country", tempo: 90, progression: ["I", "V", "ii", "IV"] },
+  blues: {
+    name: "Blues",
+    tempo: 95,
+    swing: true,
+    progression: ["I", "I", "I", "I", "IV", "IV", "I", "I", "V", "IV", "I", "V"],
+    note: "Shuffle feel: the first half of each beat is longer than the second.",
+  },
+  pop: {
+    name: "Storytelling pop",
+    tempo: 110,
+    progression: ["I", "V", "vi", "IV"],
+    note: "Strum pattern: down, down-up, up-down-up.",
+  },
+  mathrock: {
+    name: "Math rock",
+    tempo: 115,
+    progression: ["IV", "iii", "vi", "I"],
+    note: "Hold the chord and pick one note at a time. For the high notes, tap the string 12 frets above the one you're holding.",
+  },
 };
 
 // What each chord type contains, in semitones above the root.
 const CHORD_TYPES = {
   "": [0, 4, 7], // plain major
   m: [0, 3, 7],
+  7: [0, 4, 7, 10],
+  9: [0, 2, 4, 7, 10],
+  maj9: [0, 2, 4, 7, 11],
+  m9: [0, 2, 3, 7, 10],
   add9: [0, 2, 4, 7],
   sus2: [0, 2, 7],
   sus4: [0, 5, 7],
@@ -49,7 +73,37 @@ const OPEN_SHAPES = {
     A: { I: ["", "x02220"], ii: ["m7", "x20202"], iii: ["m", "x46654"], IV: ["", "xx0232"], V: ["", "022100"], vi: ["m", "244222"] },
     E: { I: ["", "022100"], ii: ["m", "244222"], iii: ["m", "466444"], IV: ["", "x02220"], V: ["", "x24442"], vi: ["m", "x46654"] },
   },
+  blues: {
+    E: { I: ["7", "020100"], ii: ["m7", "2x2220"], iii: ["m7", "4x444x"], IV: ["7", "x02020"], V: ["7", "x21202"], vi: ["m7", "x46454"] },
+    A: { I: ["7", "x02020"], ii: ["m7", "x20202"], iii: ["m7", "x46454"], IV: ["7", "xx0212"], V: ["7", "020100"], vi: ["m7", "2x2220"] },
+    G: { I: ["7", "320001"], ii: ["m7", "x02010"], iii: ["m7", "x20202"], IV: ["7", "x32310"], V: ["7", "xx0212"], vi: ["m7", "022030"] },
+    D: { I: ["7", "xx0212"], ii: ["m7", "022030"], iii: ["m7", "2x2220"], IV: ["7", "320001"], V: ["7", "x02020"], vi: ["m7", "x20202"] },
+    C: { I: ["7", "x32310"], ii: ["m7", "xx0211"], iii: ["m7", "022030"], IV: ["7", "131211"], V: ["7", "320001"], vi: ["m7", "x02010"] },
+  },
+  pop: {
+    G: { I: ["", "320033"], ii: ["7sus4", "x02033"], iii: ["m7", "x20202"], IV: ["add9", "x32033"], V: ["sus4", "xx0233"], vi: ["m7", "022033"] },
+    C: { I: ["", "x32010"], ii: ["m7", "xx0211"], iii: ["m7", "022030"], IV: ["add9", "xx3213"], V: ["", "320003"], vi: ["m7", "x02010"] },
+    D: { I: ["", "xx0232"], ii: ["m7", "022033"], iii: ["m7", "2x2220"], IV: ["", "320033"], V: ["sus4", "x02230"], vi: ["m7", "x24232"] },
+    A: { I: ["sus2", "x02200"], ii: ["m7", "x20202"], iii: ["m7", "x46400"], IV: ["sus2", "xx0230"], V: ["sus4", "022200"], vi: ["m7", "2x2220"] },
+    E: { I: ["", "022100"], ii: ["m7add11", "244200"], iii: ["m(addb6)", "466400"], IV: ["sus2", "x02200"], V: ["sus4", "x24400"], vi: ["m7", "x46400"] },
+  },
 };
+
+// Four-string shapes that slide anywhere, as distances from the root's fret.
+// major is for I and IV, minor for ii, iii and vi, and five for V.
+const MOVABLE_SHAPES = [
+  { rootString: 0, name: "Starting from the 6th string", major: ["maj7", [0, null, 1, 1, 0, null]], minor: ["m7", [0, null, 0, 0, 0, null]], five: ["7sus4", [0, null, 0, 2, 0, null]] },
+  { rootString: 1, name: "Starting from the 5th string", major: ["maj9", [null, 0, -1, 1, 0, null]], minor: ["m9", [null, 0, -2, 0, 0, null]], five: ["9", [null, 0, -1, 0, 0, null]] },
+  { rootString: 2, name: "Starting from the 4th string", major: ["maj7", [null, null, 0, 2, 2, 2]], minor: ["m7", [null, null, 0, 2, 1, 1]], five: ["sus2", [null, null, 0, 2, 3, 0]] },
+];
+
+function movableVoicing(chord, set) {
+  const [type, offsets] = chord.numeral === "V" ? set.five : chord.minor ? set.minor : set.major;
+  let rootFret = (chord.root - OPEN_STRINGS[set.rootString] + 120) % 12;
+  if (rootFret + Math.min(...offsets) < 0) rootFret += 12;
+  const shape = offsets.map((offset) => (offset === null ? null : rootFret + offset));
+  return { ...chord, type, name: chord.rootName + type, shape, capo: 0 };
+}
 
 function parseShape(text) {
   return [...text].map((fret) => (fret === "x" ? null : Number(fret)));
@@ -58,6 +112,7 @@ function parseShape(text) {
 // Every way to play in this style and key: [{ name, capo, shapeKey }]
 function getWays(style, key) {
   if (style === "classic") return WAYS.map((way) => ({ ...way, capo: 0 }));
+  if (style === "mathrock") return MOVABLE_SHAPES.map((set) => ({ name: set.name, set, capo: 0 }));
   return Object.keys(OPEN_SHAPES[style])
     .map((shapeKey) => ({ shapeKey, capo: (letterPitch(key) - letterPitch(shapeKey) + 12) % 12 }))
     .filter((way) => way.capo <= MAX_CAPO)
@@ -71,6 +126,16 @@ function getVoicings(style, key, numerals, way) {
   if (style === "classic") {
     const shapes = getShapes(chords, way);
     return chords.map((chord, i) => ({ ...chord, shape: shapes[i], capo: 0 }));
+  }
+  if (style === "mathrock") {
+    // Like Classic: start in one place, then always move to the nearest shape.
+    const result = [movableVoicing(chords[0], way.set)];
+    for (const chord of chords.slice(1)) {
+      const options = MOVABLE_SHAPES.map((set) => movableVoicing(chord, set));
+      const best = closest(options.map((o) => o.shape), result[result.length - 1].shape, result[0].shape);
+      result.push(options.find((o) => o.shape === best));
+    }
+    return result;
   }
   return chords.map((chord) => {
     const [type, frets] = OPEN_SHAPES[style][way.shapeKey][chord.numeral];

@@ -13,6 +13,9 @@
 body[data-style="emo"] { --accent: light-dark(#7a5320, #e0b578); }
 body[data-style="shoegaze"] { --accent: light-dark(#9c2f78, #f2a0d5); }
 body[data-style="country"] { --accent: light-dark(#8f3a2b, #f0a58f); }
+body[data-style="blues"] { --accent: light-dark(#2d4aa8, #9db4ff); }
+body[data-style="pop"] { --accent: light-dark(#6a46a5, #cdb2f7); }
+body[data-style="mathrock"] { --accent: light-dark(#1b6b66, #7fd6cd); }
 
 * { box-sizing: border-box; }
 
@@ -65,7 +68,8 @@ button { cursor: pointer; }
 .chord strong { display: block; font-size: 1.25rem; line-height: 1.2; }
 .chord .numeral { color: var(--muted); }
 .chord .shape-name { display: block; color: var(--muted); font-size: 0.85rem; }
-#capo-note { margin: 14px 0 0; color: var(--muted); font-size: 0.9rem; }
+#style-note:empty { display: none; }
+#style-note, #capo-note { margin: 14px 0 0; color: var(--muted); font-size: 0.9rem; }
 .chord.playing { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 
 svg { width: 100%; max-width: 170px; margin-top: 6px; }

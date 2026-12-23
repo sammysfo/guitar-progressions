@@ -41,6 +41,15 @@ const PROGRESSIONS = [
   { group: "Modern country", chords: ["I", "V", "ii", "IV"] },
   { group: "Modern country", chords: ["I", "IV", "vi", "V"] },
   { group: "Modern country", chords: ["I", "ii", "IV", "I"] },
+  { group: "Blues", chords: ["I", "I", "I", "I", "IV", "IV", "I", "I", "V", "IV", "I", "V"] },
+  { group: "Blues", chords: ["I", "V", "IV", "IV", "I", "V", "I", "V"] },
+  { group: "Blues", chords: ["I", "IV", "I", "V"] },
+  { group: "Storytelling pop", chords: ["IV", "I", "vi", "V"] },
+  { group: "Storytelling pop", chords: ["I", "ii", "vi", "IV"] },
+  { group: "Storytelling pop", chords: ["I", "IV", "V", "IV"] },
+  { group: "Math rock", chords: ["IV", "iii", "vi", "I"] },
+  { group: "Math rock", chords: ["I", "iii", "IV", "ii"] },
+  { group: "Math rock", chords: ["ii", "IV", "I", "V"] },
 ];
 
 // strings: which three strings to use (0 is the lowest). start: 0 begins

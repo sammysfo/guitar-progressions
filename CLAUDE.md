@@ -29,8 +29,9 @@ JS
 
 **Shapes** are arrays of six fret numbers, lowest string first; `null` means the string isn't played. In `OPEN_SHAPES` they are written as strings such as `"x32030"`, one character per string, so frets above 9 can't be written there.
 
-**Two sources of shapes meet in `getVoicings()`** (`styles.js`), which returns the same kind of object for every style:
+**Three sources of shapes meet in `getVoicings()`** (`styles.js`), which returns the same kind of object for every style:
 - Classic is computed. `WAYS` defines the 10 ways, and `getShapes()` picks each next chord to minimize hand movement without drifting from the starting position.
+- Math rock slides `MOVABLE_SHAPES` along the neck, using the same nearest-shape rule (`closest()`), with no capo.
 - Every other style looks shapes up in `OPEN_SHAPES` by shape key and numeral, then transposes with a capo. `getWays()` drops options above `MAX_CAPO`, so the number of ways varies by key.
 
 **Capo:** frets in a shape are relative to the capo. Anything computing real pitch must use `OPEN_STRINGS[string] + capo + fret`.
@@ -39,7 +40,7 @@ JS
 
 ## When changing things
 
-- A new numeral must be added to `NUMERALS` and to every set in `OPEN_SHAPES`, or the non-Classic styles will break on progressions that use it.
-- A new style needs entries in `STYLES`, `OPEN_SHAPES`, `buildEffects()` and `playStep()`; the last two treat any unknown style as Shoegaze. Its `STYLES` progression must exactly match one in `PROGRESSIONS`.
+- A new numeral must be added to `NUMERALS` and to every set in `OPEN_SHAPES`, or the styles that use it will break on progressions that use it.
+- A new style needs entries in `STYLES`, `OPEN_SHAPES` (unless it handles its own shapes in `getWays()` and `getVoicings()`), `buildEffects()` and `playStep()`; the last two treat any unknown style as Shoegaze. Its `STYLES` progression must exactly match one in `PROGRESSIONS`.
 - Shapes should contain only notes from their `CHORD_TYPES` entry and stretch at most 3 frets. Leaving out the 5th is acceptable.
 - In every Shoegaze set, the two highest strings must stay the same across all chords. That drone defines the style.

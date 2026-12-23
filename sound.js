@@ -41,6 +41,14 @@ function connect(...nodes) {
   nodes.reduce((from, to) => (from.connect(to), to));
 }
 
+// Squashes the peaks of the wave. A higher amount means more distortion.
+function makeFuzz(ctx, amount) {
+  const fuzz = ctx.createWaveShaper();
+  fuzz.curve = Float32Array.from({ length: 2049 }, (_, i) => Math.tanh((i / 1024 - 1) * amount));
+  fuzz.oversample = "4x";
+  return fuzz;
+}
+
 // Returns the node that notes should be played into.
 function buildEffects(ctx, style) {
   const input = makeGain(ctx, 1);
@@ -62,6 +70,36 @@ function buildEffects(ctx, style) {
     connect(input, makeFilter(ctx, "highpass", 80), twang, makeGain(ctx, 0.3), limiter);
     connect(twang, slapback, makeGain(ctx, 0.09), limiter);
     connect(twang, makeReverb(ctx, 1.8), makeGain(ctx, 0.08), limiter);
+  } else if (style === "blues") {
+    // A small amp turned up just enough to break up a little.
+    const tone = makeFilter(ctx, "lowpass", 3800);
+    connect(input, makeFilter(ctx, "highpass", 90), makeGain(ctx, 0.3), makeFuzz(ctx, 3), tone);
+    connect(tone, makeGain(ctx, 0.4), limiter);
+    connect(tone, makeReverb(ctx, 1.5), makeGain(ctx, 0.12), limiter);
+  } else if (style === "pop") {
+    // Two copies, one slightly late, spread left and right to sound wide.
+    const tone = makeFilter(ctx, "highshelf", 3000);
+    tone.gain.value = 4;
+    const left = ctx.createStereoPanner();
+    const right = ctx.createStereoPanner();
+    left.pan.value = -0.6;
+    right.pan.value = 0.6;
+    const late = ctx.createDelay(0.1);
+    late.delayTime.value = 0.018;
+    connect(input, makeFilter(ctx, "highpass", 110), tone);
+    connect(tone, makeGain(ctx, 0.18), left, limiter);
+    connect(tone, late, makeGain(ctx, 0.18), right, limiter);
+    connect(tone, makeReverb(ctx, 2), makeGain(ctx, 0.08), limiter);
+  } else if (style === "mathrock") {
+    // Clean, with echoes that repeat in time. syncEcho() sets their speed.
+    const tone = makeFilter(ctx, "highpass", 120);
+    const echo = ctx.createDelay(2);
+    const repeats = makeGain(ctx, 0.4);
+    connect(input, tone, makeGain(ctx, 0.5), limiter);
+    connect(tone, echo, makeGain(ctx, 0.25), limiter);
+    connect(echo, repeats, echo);
+    connect(tone, makeReverb(ctx, 1.5), makeGain(ctx, 0.1), limiter);
+    input.echo = echo;
   } else {
     // Wobble: a short delay whose length keeps drifting bends the pitch.
     const wobble = ctx.createDelay(0.1);
@@ -71,17 +109,18 @@ function buildEffects(ctx, style) {
     connect(drift, makeGain(ctx, 0.0025), wobble.delayTime);
     drift.start();
 
-    // Fuzz: squash the peaks of the wave flat.
-    const fuzz = ctx.createWaveShaper();
-    fuzz.curve = Float32Array.from({ length: 2049 }, (_, i) => Math.tanh((i / 1024 - 1) * 8));
-    fuzz.oversample = "4x";
-
     const tone = makeFilter(ctx, "lowpass", 2800);
-    connect(input, makeFilter(ctx, "highpass", 110), makeGain(ctx, 0.3), wobble, fuzz, tone);
+    connect(input, makeFilter(ctx, "highpass", 110), makeGain(ctx, 0.3), wobble, makeFuzz(ctx, 8), tone);
     connect(tone, makeGain(ctx, 0.12), limiter);
     connect(tone, makeReverb(ctx, 4.5), makeGain(ctx, 0.3), limiter);
   }
   return input;
+}
+
+// Spaces the echoes three quarters of a beat apart, so they fall between notes.
+function syncEcho(style, tempo) {
+  const echo = outputs[style]?.echo;
+  if (echo) echo.delayTime.value = (60 / tempo) * 0.75;
 }
 
 // ---------- Notes ----------
@@ -118,13 +157,13 @@ function dampAll() {
   if (audio) Object.keys(ringing).forEach((string) => dampString(string, audio.currentTime));
 }
 
-function playString(voicing, string, style, delay, loudness = 1) {
+function playString(voicing, string, style, delay, loudness = 1, extraFrets = 0) {
   const when = audio.currentTime + 0.02 + delay;
   dampString(string, when);
-  const source = audio.createBufferSource();
-  source.buffer = pluck(audio, OPEN_STRINGS[string] + voicing.capo + voicing.shape[string]);
-  const volume = makeGain(audio, loudness);
   outputs[style] ??= buildEffects(audio, style);
+  const source = audio.createBufferSource();
+  source.buffer = pluck(audio, OPEN_STRINGS[string] + voicing.capo + voicing.shape[string] + extraFrets);
+  const volume = makeGain(audio, loudness);
   connect(source, volume, outputs[style]);
   source.start(when);
   ringing[string] = { source, volume };
@@ -139,6 +178,11 @@ function strum(voicing, style, { gap = 0.02, up = false, loudness = 1, skip = 0 
   const strings = stringsUsed(voicing).slice(skip);
   if (up) strings.reverse();
   strings.forEach((string, i) => playString(voicing, string, style, i * gap, loudness));
+}
+
+// Tapping plays the octave, unless that would run off the end of the neck.
+function tapDistance(voicing, string) {
+  return voicing.shape[string] + 12 <= 22 ? 12 : 0;
 }
 
 // Plays one eighth note of a bar. step runs from 0 to 7.
@@ -161,6 +205,20 @@ function playStep(voicing, style, step) {
     const skip = strings.length > 4 ? 2 : 1;
     if (step === 2 || step === 6) strum(voicing, style, { skip, loudness: 0.7 });
     if (step === 3 || step === 7) strum(voicing, style, { skip, up: true, loudness: 0.4 });
+  } else if (style === "blues") {
+    // Low strings chug along, with a fuller strum on beats 2 and 4.
+    const strings = stringsUsed(voicing);
+    if (step === 2 || step === 6) strum(voicing, style, { skip: 1, loudness: 0.9 });
+    else strings.slice(0, 2).forEach((string) => playString(voicing, string, style, 0, step % 2 ? 0.5 : 0.9));
+  } else if (style === "pop") {
+    // Down, down-up, up-down-up.
+    const loudness = [1, 0, 0.8, 0.5, 0, 0.6, 0.8, 0.5][step];
+    if (loudness) strum(voicing, style, { up: step % 2 === 1, skip: step % 2, loudness });
+  } else if (style === "mathrock") {
+    // [which string of the chord, tapped or not]
+    const [index, tapped] = [[0], [2], [2, true], [3], [1], [3, true], [2], [1, true]][step];
+    const string = stringsUsed(voicing)[index];
+    playString(voicing, string, style, 0, tapped ? 0.7 : 0.9, tapped ? tapDistance(voicing, string) : 0);
   } else {
     strum(voicing, style, { up: step % 2 === 1, loudness: step % 2 === 0 ? 1 : 0.6 });
   }

@@ -22,6 +22,7 @@ function render() {
   $("way-name").textContent = ways[wayIndex].name;
   $("ways").replaceChildren(...ways.map(wayButton));
   $("chords").replaceChildren(...voicings.map(chordCard));
+  $("style-note").textContent = STYLES[style].note ?? "";
   $("capo-note").hidden = ways[wayIndex].capo === 0;
 }
 
@@ -85,8 +86,13 @@ function playNext() {
   const index = Math.floor(step / 8) % voicings.length;
   playStep(voicings[index], currentStyle(), step % 8);
   [...$("chords").children].forEach((card, i) => card.classList.toggle("playing", i === index));
+  syncEcho(currentStyle(), $("tempo").value);
+
+  // Swing makes the first half of each beat twice as long as the second.
+  const beat = 60000 / $("tempo").value;
+  const share = STYLES[currentStyle()].swing ? (step % 2 === 0 ? 2 / 3 : 1 / 3) : 1 / 2;
   step++;
-  timer = setTimeout(playNext, 30000 / $("tempo").value);
+  timer = setTimeout(playNext, beat * share);
 }
 
 function stop() {
