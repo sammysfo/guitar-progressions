@@ -40,6 +40,7 @@ JS
 
 ## When changing things
 
+- The live site is GitHub Pages, serving `main`. Before pushing a change to any script or stylesheet, raise the `?v=` number on all five links in `index.html`, so phones never mix old cached files with new ones.
 - A new numeral must be added to `NUMERALS` and to every set in `OPEN_SHAPES`, or the styles that use it will break on progressions that use it.
 - A new style needs entries in `STYLES`, `OPEN_SHAPES` (unless it handles its own shapes in `getWays()` and `getVoicings()`), `buildEffects()` and `playStep()`; the last two treat any unknown style as Shoegaze. Its `STYLES` progression must exactly match one in `PROGRESSIONS`.
 - Shapes should contain only notes from their `CHORD_TYPES` entry and stretch at most 3 frets. Leaving out the 5th is acceptable.

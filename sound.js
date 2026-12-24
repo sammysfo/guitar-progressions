@@ -5,6 +5,8 @@ const outputs = {}; // one effects chain per style, built when first needed
 const ringing = {}; // the note currently sounding on each string
 
 function startAudio() {
+  // iPhones mute web audio in silent mode unless it is marked as playback.
+  if (navigator.audioSession) navigator.audioSession.type = "playback";
   audio ??= new AudioContext();
   audio.resume();
 }
