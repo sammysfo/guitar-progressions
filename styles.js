@@ -22,6 +22,12 @@ const STYLES = {
     progression: ["I", "V", "vi", "IV"],
     note: "Strum pattern: down, down-up, up-down-up.",
   },
+  small: {
+    name: "Small fingers",
+    tempo: 60,
+    progression: ["I", "vi"],
+    note: "Never more than two fingers! 1 is your pointer, 2 is your middle finger, 3 is your ring finger. Skip the strings marked ×.",
+  },
   mathrock: {
     name: "Math rock",
     tempo: 115,
@@ -40,6 +46,7 @@ const CHORD_TYPES = {
   m9: [0, 2, 3, 7, 10],
   add9: [0, 2, 4, 7],
   sus2: [0, 2, 7],
+  "m(add11)": [0, 3, 5, 7],
   sus4: [0, 5, 7],
   maj7: [0, 4, 7, 11],
   "6/9": [0, 2, 4, 7, 9],
@@ -50,6 +57,7 @@ const CHORD_TYPES = {
 };
 
 // Each set is named after the key its shapes are in without a capo.
+// The third value, if there is one, says which finger presses each string.
 // "x32030" reads from the lowest string to the highest; x means don't play it.
 const OPEN_SHAPES = {
   emo: {
@@ -79,6 +87,13 @@ const OPEN_SHAPES = {
     G: { I: ["7", "320001"], ii: ["m7", "x02010"], iii: ["m7", "x20202"], IV: ["7", "x32310"], V: ["7", "xx0212"], vi: ["m7", "022030"] },
     D: { I: ["7", "xx0212"], ii: ["m7", "022030"], iii: ["m7", "2x2220"], IV: ["7", "320001"], V: ["7", "x02020"], vi: ["m7", "x20202"] },
     C: { I: ["7", "x32310"], ii: ["m7", "xx0211"], iii: ["m7", "022030"], IV: ["7", "131211"], V: ["7", "320001"], vi: ["m7", "x02010"] },
+  },
+  // Two fingers at most, close together, on the thinner strings.
+  small: {
+    G: { I: ["", "xxx003", "-----3"], ii: ["m", "xxx210", "---21-"], iii: ["m7", "xx0202", "---1-2"], IV: ["", "xxx010", "----1-"], V: ["sus2", "xx0230", "---12-"], vi: ["m", "xxx000", "------"] },
+    C: { I: ["", "xxx010", "----1-"], ii: ["sus2", "xx0230", "---12-"], iii: ["m", "xxx000", "------"], IV: ["sus2", "xxx011", "----12"], V: ["", "xxx003", "-----3"], vi: ["m", "xxx210", "---21-"] },
+    A: { I: ["", "xxx220", "---12-"], ii: ["m7", "xx0202", "---1-2"], iii: ["m", "xxx120", "---12-"], IV: ["sus2", "xx0230", "---12-"], V: ["", "xxx100", "---1--"], vi: ["m(add11)", "xxx202", "---1-2"] },
+    E: { I: ["", "xxx100", "---1--"], ii: ["m(add11)", "xxx202", "---1-2"], iii: ["m7", "xxx102", "---1-2"], IV: ["", "xxx220", "---12-"], V: ["sus4", "xx4400", "--12--"], vi: ["m", "xxx120", "---12-"] },
   },
   pop: {
     G: { I: ["", "320033"], ii: ["7sus4", "x02033"], iii: ["m7", "x20202"], IV: ["add9", "x32033"], V: ["sus4", "xx0233"], vi: ["m7", "022033"] },
@@ -138,12 +153,13 @@ function getVoicings(style, key, numerals, way) {
     return result;
   }
   return chords.map((chord) => {
-    const [type, frets] = OPEN_SHAPES[style][way.shapeKey][chord.numeral];
+    const [type, frets, fingers] = OPEN_SHAPES[style][way.shapeKey][chord.numeral];
     return {
       ...chord,
       type,
       name: chord.rootName + type,
       shape: parseShape(frets),
+      fingers,
       capo: way.capo,
       shapeName: way.capo ? getChord(way.shapeKey, chord.numeral).rootName + type : "",
     };

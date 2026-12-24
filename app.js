@@ -46,12 +46,19 @@ function chordCard(voicing) {
   card.className = "chord";
   card.setAttribute("aria-label", `Hear ${voicing.name}. Frets from the lowest string: ${voicing.shape.map((f) => f ?? "x").join(" ")}`);
   const shapeName = voicing.shapeName ? `<span class="shape-name">${voicing.shapeName} shape</span>` : "";
-  card.innerHTML = `<span class="numeral">${voicing.numeral}</span><strong>${voicing.name}</strong>${shapeName}${diagram(voicing)}`;
+  card.innerHTML = `<span class="numeral">${voicing.numeral}</span><strong>${voicing.name}</strong>${shapeName}${fingerCount(voicing)}${diagram(voicing)}`;
   card.addEventListener("click", () => playOnce(voicing, currentStyle()));
   return card;
 }
 
-function diagram({ shape, root, capo }) {
+// Only shown for shapes that say which fingers to use.
+function fingerCount({ fingers }) {
+  if (!fingers) return "";
+  const count = fingers.replaceAll("-", "").length;
+  return `<span class="finger-count">${["No fingers!", "1 finger", `${count} fingers`][Math.min(count, 2)]}</span>`;
+}
+
+function diagram({ shape, root, capo, fingers }) {
   const fretted = shape.filter((fret) => fret > 0);
   const firstFret = Math.max(...fretted) <= 5 ? 1 : Math.min(...fretted);
   const x = (string) => 30 + string * 18;
@@ -71,6 +78,7 @@ function diagram({ shape, root, capo }) {
       svg += `<circle class="open ${isRoot ? "root" : ""}" cx="${x(string)}" cy="12" r="5"/>`;
     } else {
       svg += `<circle class="${isRoot ? "root" : ""}" cx="${x(string)}" cy="${y(fret - firstFret + 0.5)}" r="7.5"/>`;
+      if (fingers) svg += `<text class="finger" x="${x(string)}" y="${y(fret - firstFret + 0.5) + 4}">${fingers[string]}</text>`;
     }
   });
   if (firstFret > 1) svg += `<text class="fret" x="12" y="${y(0.5) + 5}">${firstFret}</text>`;

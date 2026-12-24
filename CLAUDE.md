@@ -43,4 +43,5 @@ JS
 - A new numeral must be added to `NUMERALS` and to every set in `OPEN_SHAPES`, or the styles that use it will break on progressions that use it.
 - A new style needs entries in `STYLES`, `OPEN_SHAPES` (unless it handles its own shapes in `getWays()` and `getVoicings()`), `buildEffects()` and `playStep()`; the last two treat any unknown style as Shoegaze. Its `STYLES` progression must exactly match one in `PROGRESSIONS`.
 - Shapes should contain only notes from their `CHORD_TYPES` entry and stretch at most 3 frets. Leaving out the 5th is acceptable.
+- Small fingers is for a 6-year-old beginner on a 3/4 guitar: every shape uses at most two fingers, spans at most two frets, and lists its fingering as a third value in `OPEN_SHAPES`.
 - In every Shoegaze set, the two highest strings must stay the same across all chords. That drone defines the style.

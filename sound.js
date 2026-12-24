@@ -55,7 +55,7 @@ function buildEffects(ctx, style) {
   const limiter = ctx.createDynamicsCompressor();
   limiter.connect(ctx.destination);
 
-  if (style === "classic") {
+  if (style === "classic" || style === "small") {
     connect(input, makeGain(ctx, 0.25), limiter);
   } else if (style === "emo") {
     const tone = makeFilter(ctx, "highpass", 90);
@@ -188,7 +188,7 @@ function tapDistance(voicing, string) {
 // Plays one eighth note of a bar. step runs from 0 to 7.
 function playStep(voicing, style, step) {
   if (step === 0) dampAll();
-  if (style === "classic") {
+  if (style === "classic" || style === "small") {
     if (step % 4 === 0) strum(voicing, style);
   } else if (style === "emo") {
     // Fingerpicking: the bass note, then the three highest strings in turn.
