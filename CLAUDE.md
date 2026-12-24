@@ -26,6 +26,7 @@ JS
 - `styles.js`: style settings and hand-written shapes for every other style
 - `sound.js`: synthesized strings, per-style effects and picking patterns
 - `app.js`: menus, diagrams and the play loop
+- `tiny/`: a separate page for a 6-year-old who can't read much yet. It loads the three shared scripts from the folder above, then `tiny.js` instead of `app.js`. Its chords (`TINY_CHORDS`) and tunes (`SONGS` and `PRACTICE`) are its own: no keys, numerals or capo, and only the three thinnest strings. It plays through the `small` style in `sound.js`.
 
 **Shapes** are arrays of six fret numbers, lowest string first; `null` means the string isn't played. In `OPEN_SHAPES` they are written as strings such as `"x32030"`, one character per string, so frets above 9 can't be written there.
 
@@ -42,7 +43,7 @@ JS
 
 ## When changing things
 
-- The live site is GitHub Pages, serving `main`. Before pushing a change to any script or stylesheet, raise the `?v=` number on all five links in `index.html`, so phones never mix old cached files with new ones.
+- The live site is GitHub Pages, serving `main`. Before pushing a change to any script or stylesheet, raise the `?v=` number on all five links in `index.html`, so phones never mix old cached files with new ones. `tiny/index.html` has its own five links: raise the shared three there too when a shared script changes, and its other two when `tiny.js` or `tiny.css` does.
 - A new numeral must be added to `NUMERALS` and to every set in `OPEN_SHAPES` (minor-key numerals go in `SHARED_NUMERALS` instead, pointing at one that is), or the styles that use it will break on progressions that use it.
 - A new style needs entries in `STYLES`, `OPEN_SHAPES` (unless it handles its own shapes in `getWays()` and `getVoicings()`), `buildEffects()` and `playStep()`; the last two treat any unknown style as Shoegaze. Its `STYLES` `progression` and `minorProgression` must each exactly match one in `PROGRESSIONS`.
 - Shapes should contain only notes from their `CHORD_TYPES` entry and stretch at most 3 frets. Leaving out the 5th is acceptable.

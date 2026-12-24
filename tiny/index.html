@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tiny Hands Guitar</title>
+  <link rel="stylesheet" href="tiny.css?v=3">
+</head>
+<body>
+  <main>
+    <h1>Tiny Hands Guitar</h1>
+    <div id="tunes">
+      <h2 id="songs-title">🎤 Sing a song</h2>
+      <div id="songs" role="group" aria-labelledby="songs-title"></div>
+      <h2 id="practice-title">🎸 Practice chord changes</h2>
+      <div id="practice" role="group" aria-labelledby="practice-title"></div>
+    </div>
+
+    <section id="stage">
+      <div id="big-diagram"></div>
+      <div id="side">
+        <div id="chord-name"></div>
+        <div id="finger-count"></div>
+        <div id="hand"></div>
+      </div>
+      <p id="words"></p>
+      <div id="beats" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+    </section>
+
+    <div id="strip" role="group" aria-label="Chords in this tune. Tap one to hear it."></div>
+
+    <div id="controls">
+      <button id="play" type="button"></button>
+      <div id="speeds" role="group" aria-label="Speed"></div>
+    </div>
+
+    <details>
+      <summary>For grown-ups</summary>
+      <ul>
+        <li>Every chord uses only the three thinnest strings and at most two fingers. Strum just the strings in the shaded stripe.</li>
+        <li>The picture is the guitar standing up, facing you: thickest string on the left, thinnest on the right. The thick bar at the top is the end of the neck by the tuning pegs.</li>
+        <li>A ring means play the string without pressing it. Matching stickers on her fingernails can help.</li>
+        <li>Songs and practice both get harder from first to last. The dots on a practice button show which fingers it needs; Em needs none, so it is a good place to start. Tap any chord to look at it and hear it for as long as she needs before pressing Play.</li>
+        <li>Play counts to four first. Strum on 1 and 3, the bigger circles.</li>
+        <li>The songs play only the chords, so you'll need to sing the tune.</li>
+      </ul>
+    </details>
+  </main>
+  <script src="../music.js?v=3"></script>
+  <script src="../styles.js?v=3"></script>
+  <script src="../sound.js?v=3"></script>
+  <script src="tiny.js?v=3"></script>
+</body>
+</html>

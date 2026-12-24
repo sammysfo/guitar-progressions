@@ -13,6 +13,10 @@ A browser app for practicing guitar chord progressions. Pick a style, a progress
 
 Small fingers is for young beginners: no chord needs more than two fingers.
 
+## Tiny Hands
+
+`tiny/` is a separate, simpler version for a 6-year-old: picture buttons instead of menus, one big chord at a time, a colour for each finger, and a few songs to sing along to. Open `tiny/index.html` to run it.
+
 ## Running it yourself
 
 There is nothing to install or build. Download the project and open `index.html` in a browser.
