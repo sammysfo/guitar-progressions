@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Guitar Progressions</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <main>
@@ -13,6 +13,12 @@
 
     <div class="controls">
       <label>Style <select id="style"></select></label>
+      <label>Major or minor
+        <select id="scale">
+          <option value="major">Major</option>
+          <option value="minor">Minor</option>
+        </select>
+      </label>
       <label>Progression <select id="progression"></select></label>
       <label>Key <select id="key"></select></label>
       <label>Speed: <span id="tempo-label"></span> BPM
@@ -32,9 +38,9 @@
     <p class="legend"><span class="dot root"></span> root note <span class="dot"></span> other chord notes
       &nbsp; ○ open string &nbsp; × don't play</p>
   </main>
-  <script src="music.js?v=2"></script>
-  <script src="styles.js?v=2"></script>
-  <script src="sound.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="music.js?v=3"></script>
+  <script src="styles.js?v=3"></script>
+  <script src="sound.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

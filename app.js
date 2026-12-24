@@ -122,34 +122,57 @@ function togglePlay() {
 // ---------- Setup ----------
 
 for (const [id, style] of Object.entries(STYLES)) $("style").append(new Option(style.name, id));
-KEYS.forEach((key) => $("key").append(new Option(key, key)));
-$("key").value = "G";
 
-for (const group of new Set(PROGRESSIONS.map((p) => p.group))) {
-  const section = document.createElement("optgroup");
-  section.label = group;
-  PROGRESSIONS.forEach((p, i) => {
-    if (p.group === group) section.append(new Option(p.chords.join(" – "), i));
+const isMinor = () => $("scale").value === "minor";
+
+// Lists the keys and progressions for major or minor.
+function fillMenus() {
+  $("key").replaceChildren(...(isMinor() ? MINOR_KEYS : KEYS).map((key) => new Option(key, key)));
+
+  const available = PROGRESSIONS.filter((p) => Boolean(p.minor) === isMinor());
+  const sections = [...new Set(available.map((p) => p.group))].map((group) => {
+    const section = document.createElement("optgroup");
+    section.label = group;
+    for (const p of available.filter((p) => p.group === group)) {
+      section.append(new Option(p.chords.join(" – "), PROGRESSIONS.indexOf(p)));
+    }
+    return section;
   });
-  $("progression").append(section);
+  $("progression").replaceChildren(...sections);
 }
 
 function showTempo() {
   $("tempo-label").textContent = $("tempo").value;
 }
 
+function chooseProgression() {
+  const style = STYLES[currentStyle()];
+  const chords = isMinor() ? style.minorProgression : style.progression;
+  $("progression").value = PROGRESSIONS.findIndex((p) => p.chords.join() === chords.join());
+  wayIndex = 0;
+}
+
+// Switches to the key with the same notes, so the shapes stay familiar.
+function changeScale() {
+  stop();
+  const key = relativeKey($("key").value);
+  fillMenus();
+  $("key").value = key;
+  chooseProgression();
+  render();
+}
+
 // Each style opens on a progression and speed that suit it.
 function changeStyle() {
   stop();
-  const style = STYLES[currentStyle()];
-  $("progression").value = PROGRESSIONS.findIndex((p) => p.chords.join() === style.progression.join());
-  $("tempo").value = style.tempo;
-  wayIndex = 0;
+  chooseProgression();
+  $("tempo").value = STYLES[currentStyle()].tempo;
   showTempo();
   render();
 }
 
 $("style").addEventListener("change", changeStyle);
+$("scale").addEventListener("change", changeScale);
 $("progression").addEventListener("change", () => {
   stop();
   render();
@@ -158,4 +181,8 @@ $("key").addEventListener("change", render);
 $("tempo").addEventListener("input", showTempo);
 $("play").addEventListener("click", togglePlay);
 
+// Set these explicitly: some browsers restore old menu choices on refresh.
+$("scale").value = "major";
+fillMenus();
+$("key").value = "G";
 changeStyle();

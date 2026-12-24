@@ -7,10 +7,12 @@ const OPEN_STRINGS = [40, 45, 50, 55, 59, 64]; // E A D G B E as MIDI pitches
 const MAX_FRET = 15;
 
 const KEYS = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+const MINOR_KEYS = ["Cm", "C#m", "Dm", "Ebm", "Em", "Fm", "F#m", "Gm", "G#m", "Am", "Bbm", "Bm"];
 const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
 const LETTER_PITCHES = [0, 2, 4, 5, 7, 9, 11];
 
-// step: position in the major scale. semitones: distance above the key note.
+// The second group is for minor keys, which also use V.
+// step: position in the scale. semitones: distance above the key note.
 const NUMERALS = {
   I: { step: 0, semitones: 0, minor: false },
   ii: { step: 1, semitones: 2, minor: true },
@@ -18,7 +20,20 @@ const NUMERALS = {
   IV: { step: 3, semitones: 5, minor: false },
   V: { step: 4, semitones: 7, minor: false },
   vi: { step: 5, semitones: 9, minor: true },
+
+  i: { step: 0, semitones: 0, minor: true },
+  III: { step: 2, semitones: 3, minor: false },
+  iv: { step: 3, semitones: 5, minor: true },
+  v: { step: 4, semitones: 7, minor: true },
+  VI: { step: 5, semitones: 8, minor: false },
+  VII: { step: 6, semitones: 10, minor: false },
 };
+
+// A minor key shares its chords with the major key 3 frets higher (Am with C),
+// so each minor-key numeral is also a chord in that major key. The exception is
+// V, borrowed for its stronger pull home: it becomes III, a major chord where
+// iii would be.
+const SHARED_NUMERALS = { i: "vi", III: "I", iv: "ii", v: "iii", V: "III", VI: "IV", VII: "V" };
 
 const PROGRESSIONS = [
   { group: "I, IV, V and vi", chords: ["I", "IV", "V", "I"] },
@@ -53,6 +68,29 @@ const PROGRESSIONS = [
   { group: "Math rock", chords: ["IV", "iii", "vi", "I"] },
   { group: "Math rock", chords: ["I", "iii", "IV", "ii"] },
   { group: "Math rock", chords: ["ii", "IV", "I", "V"] },
+
+  { minor: true, group: "i, iv and V", chords: ["i", "iv", "V", "i"] },
+  { minor: true, group: "i, iv and V", chords: ["i", "iv", "v", "i"] },
+  { minor: true, group: "Adding the VI and VII", chords: ["i", "VII", "VI", "V"] },
+  { minor: true, group: "Adding the VI and VII", chords: ["i", "VI", "VII", "i"] },
+  { minor: true, group: "Adding the VI and VII", chords: ["i", "VI", "iv", "V"] },
+  { minor: true, group: "Adding the III", chords: ["i", "III", "VII", "iv"] },
+  { minor: true, group: "Adding the III", chords: ["i", "iv", "VII", "III"] },
+  { minor: true, group: "Adding the III", chords: ["i", "iv", "VII", "III", "VI", "iv", "V", "i"] },
+  { minor: true, group: "Emo", chords: ["VI", "III", "VII", "i"] },
+  { minor: true, group: "Emo", chords: ["i", "VII", "VI"] },
+  { minor: true, group: "Shoegaze", chords: ["i", "VI"] },
+  { minor: true, group: "Shoegaze", chords: ["i", "III"] },
+  { minor: true, group: "Modern country", chords: ["i", "VII", "VI", "VII"] },
+  { minor: true, group: "Modern country", chords: ["i", "III", "VII", "VI"] },
+  { minor: true, group: "Blues", chords: ["i", "i", "i", "i", "iv", "iv", "i", "i", "V", "iv", "i", "V"] },
+  { minor: true, group: "Blues", chords: ["i", "iv", "i", "V"] },
+  { minor: true, group: "Storytelling pop", chords: ["i", "VI", "III", "VII"] },
+  { minor: true, group: "Storytelling pop", chords: ["VI", "VII", "i", "III"] },
+  { minor: true, group: "Small fingers", chords: ["i", "iv"] },
+  { minor: true, group: "Small fingers", chords: ["i", "i", "V", "i"] },
+  { minor: true, group: "Math rock", chords: ["VI", "v", "i", "III"] },
+  { minor: true, group: "Math rock", chords: ["iv", "VI", "i", "V"] },
 ];
 
 // strings: which three strings to use (0 is the lowest). start: 0 begins
@@ -77,11 +115,19 @@ const FULL_SHAPES = {
 };
 
 function letterPitch(name) {
-  const accidental = name[1] === "b" ? -1 : 0;
+  const accidental = { b: -1, "#": 1 }[name[1]] ?? 0;
   return LETTER_PITCHES[LETTERS.indexOf(name[0])] + accidental;
 }
 
-// Turns a key and a numeral into a real chord: ("G", "vi") -> Em
+const isMinorKey = (key) => key.endsWith("m");
+
+// The key with the same notes: G -> Em, and Em -> G
+function relativeKey(key) {
+  const pitch = (letterPitch(key) + (isMinorKey(key) ? 3 : 9)) % 12;
+  return (isMinorKey(key) ? KEYS : MINOR_KEYS).find((other) => letterPitch(other) === pitch);
+}
+
+// Turns a key and a numeral into a real chord: ("G", "vi") -> Em, ("Em", "iv") -> Am
 function getChord(key, numeral) {
   const { step, semitones, minor } = NUMERALS[numeral];
   const root = (letterPitch(key) + semitones + 12) % 12;
@@ -93,6 +139,7 @@ function getChord(key, numeral) {
 
   return {
     numeral,
+    majorNumeral: isMinorKey(key) ? SHARED_NUMERALS[numeral] : numeral, // for looking up shapes
     minor,
     root,
     rootName: LETTERS[letter] + accidental,

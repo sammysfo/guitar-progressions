@@ -34,6 +34,8 @@ JS
 - Math rock slides `MOVABLE_SHAPES` along the neck, using the same nearest-shape rule (`closest()`), with no capo.
 - Every other style looks shapes up in `OPEN_SHAPES` by shape key and numeral, then transposes with a capo. `getWays()` drops options above `MAX_CAPO`, so the number of ways varies by key.
 
+**Minor keys** (`"Em"`, listed in `MINOR_KEYS`) have their own numerals and progressions (`minor: true`), but no shapes of their own. `SHARED_NUMERALS` maps each numeral to its chord in the relative major, and shapes are looked up by that (`majorNumeral`): Em uses the G set, and its `i` is that set's `vi`. The `III` in every `OPEN_SHAPES` set is the minor key's major V.
+
 **Capo:** frets in a shape are relative to the capo. Anything computing real pitch must use `OPEN_STRINGS[string] + capo + fret`.
 
 **Sound:** `playStep()` is called for each of 8 eighth notes per chord and holds each style's pattern. `buildEffects(ctx, style)` takes the audio context as an argument, so it can be rendered with an `OfflineAudioContext` to check levels. Each string holds one note at a time (`ringing`), and all strings are damped on a chord change.
@@ -41,8 +43,8 @@ JS
 ## When changing things
 
 - The live site is GitHub Pages, serving `main`. Before pushing a change to any script or stylesheet, raise the `?v=` number on all five links in `index.html`, so phones never mix old cached files with new ones.
-- A new numeral must be added to `NUMERALS` and to every set in `OPEN_SHAPES`, or the styles that use it will break on progressions that use it.
-- A new style needs entries in `STYLES`, `OPEN_SHAPES` (unless it handles its own shapes in `getWays()` and `getVoicings()`), `buildEffects()` and `playStep()`; the last two treat any unknown style as Shoegaze. Its `STYLES` progression must exactly match one in `PROGRESSIONS`.
+- A new numeral must be added to `NUMERALS` and to every set in `OPEN_SHAPES` (minor-key numerals go in `SHARED_NUMERALS` instead, pointing at one that is), or the styles that use it will break on progressions that use it.
+- A new style needs entries in `STYLES`, `OPEN_SHAPES` (unless it handles its own shapes in `getWays()` and `getVoicings()`), `buildEffects()` and `playStep()`; the last two treat any unknown style as Shoegaze. Its `STYLES` `progression` and `minorProgression` must each exactly match one in `PROGRESSIONS`.
 - Shapes should contain only notes from their `CHORD_TYPES` entry and stretch at most 3 frets. Leaving out the 5th is acceptable.
 - Small fingers is for a 6-year-old beginner on a 3/4 guitar: every shape uses at most two fingers, spans at most two frets, and lists its fingering as a third value in `OPEN_SHAPES`.
 - In every Shoegaze set, the two highest strings must stay the same across all chords. That drone defines the style.
